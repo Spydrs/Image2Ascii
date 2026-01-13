@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live ASCII Drawer</title>
+    <style>
+        body {
+            background: #111;
+            color: #eee;
+            font-family: monospace;
+            padding: 20px;
+        }
+        pre {
+            font-size: 8px;
+            line-height: 1;
+            white-space: pre;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Live ASCII Image Converter</h1>
+
+<form method="POST" enctype="multipart/form-data">
+    <input type="file" name="image" required>
+    <button type="submit">Upload Image</button>
+</form>
+
+<hr>
+
+<label>
+    Width
+    <input type="range" min="40" max="200" value="120" id="width">
+</label>
+
+<label>
+    Brightness
+    <input type="range" min="0.5" max="2.5" step="0.1" value="1.0" id="brightness">
+</label>
+
+<label>
+    Contrast
+    <input type="range" min="0.5" max="3.0" step="0.1" value="1.2" id="contrast">
+</label>
+
+<label>
+    Sharpness
+    <input type="range" min="0.0" max="3.0" step="0.1" value="1.5" id="sharpness">
+</label>
+
+<label>
+    Invert
+    <input type="checkbox" id="invert">
+</label>
+
+<pre id="output"></pre>
+
+<script>
+const controls = ["width", "brightness", "contrast", "sharpness", "invert"];
+
+controls.forEach(id => {
+    document.getElementById(id).addEventListener("input", render);
+});
+
+function render() {
+    fetch("/render", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            width: width.value,
+            brightness: brightness.value,
+            contrast: contrast.value,
+            sharpness: sharpness.value,
+            invert: invert.checked
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("output").textContent = data.ascii;
+    });
+}
+</script>
+
+</body>
+</html>
